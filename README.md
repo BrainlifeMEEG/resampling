@@ -137,12 +137,14 @@ Parameter names and descriptions follow the arguments of `mne.io.Raw.resample` a
 - Continuous data are read with `mne.io.read_raw_fif` (`allow_maxshield=True`), loaded into memory and resampled with `Raw.resample`; epoched data are read with `mne.read_epochs` and resampled with `Epochs.resample`.
 - Events are resampled jointly with continuous data only: the `sample` and `value` columns of the events file are turned into an MNE events array (`first_samp + sample`), passed to `Raw.resample` and written back as a BIDS-compliant `events.tsv` with `mne_bids.write_raw_bids` (event types are named `events_1`, `events_2`, ...). The temporary `bids/` directory this creates is removed by `main` at the end of the run.
 - If a channels file is provided, the channels whose `status` is `bad` replace `info['bads']` of the recording, and a warning is added to `product.json` when they differ.
-- The calibration, crosstalk, head position, destination, channels and events files are not used for resampling: they are copied to `out_dir` by `read_optional_files` from `brainlife_utils`, which also accepts `<name>_override` keys that take precedence over the plain key.
+- The calibration, crosstalk, head position and destination files are not used for resampling; the channels and events files are used as described above. Every optional file that is provided (and exists) is copied to `out_dir` by `read_optional_files` from `brainlife_utils` as `calibration_meg.dat`, `crosstalk_meg.fif`, `headshape.pos`, `destination.fif`, `channels.tsv` and `events.tsv` (the latter is replaced by the resampled events when `param_save_jointly_resampled_events` is true). `read_optional_files` also accepts `<name>_override` keys that take precedence over the plain key.
 
 ## Limitations
 
 - When continuous data are resampled, `product.json` carries the reminder that it is generally recommended to epoch first and then downsample, rather than epoch downsampled data.
 - The joint resampling of events is flagged in the code as still to be tested on non-resting-state data.
+- The jointly resampled events are written with `mne_bids.write_raw_bids` using the BIDS datatype `meg`, so the data kept by `param_pick_type` must contain MEG channels for `param_save_jointly_resampled_events` to work (it stops with an error on EEG-only data).
+- In the jointly resampled `events.tsv`, the `sample` column is expressed at the new sampling frequency but the `onset` column (in seconds) is computed by `mne_bids` from the sampling frequency of the input recording.
 
 ## Citing
 

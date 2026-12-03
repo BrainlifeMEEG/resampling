@@ -70,7 +70,9 @@ else:
     data = mne.read_epochs(data_file)
 
 # Read and save optional files
-config, cross_talk_file, calibration_file, events_file, head_pos_file, channels_file, destination = read_optional_files(config, 'out_dir')
+config, files_dict = read_optional_files(config, 'out_dir')
+events_file = files_dict['events_file']
+channels_file = files_dict['channels_file']
 
 # Channels.tsv must be BIDS compliant
 if channels_file is not None:
@@ -227,7 +229,7 @@ if events_resampled is not None and config['param_epoched_data'] is False:
     dict_event_id = dict((k, v) for k, v in zip(trials_type, id_values_occurrences))
 
     # Write BIDS to create events.tsv BIDS compliant
-    write_raw_bids(data, bids_path, events_data=events_resampled, event_id=dict_event_id, overwrite=True)
+    write_raw_bids(data, bids_path, events=events_resampled, event_id=dict_event_id, overwrite=True)
 
     # Extract events.tsv from bids path
     events_file = 'bids/sub-subject/meg/sub-subject_task-task_run-01_events.tsv'
